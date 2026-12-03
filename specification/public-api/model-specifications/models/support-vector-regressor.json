@@ -1,0 +1,160 @@
+{
+	"schemaVersion": 1,
+	"id": "support-vector-regressor",
+	"name": "Support Vector Regressor",
+	"lastUpdated": "2026-11-25",
+	"inputScaleSensitivity": {
+		"default": "sensitive"
+	},
+	"taskType": "regression",
+	"familyId": "support-vector-machines",
+	"acronym": "SVR",
+	"description": "Support Vector Regressor for regression in browser applications.",
+	"documentation": {
+		"modelGuide": "user-guide/models/support-vector-regressor.md",
+		"inventory": "specification/public-api/models.md",
+		"hyperparameters": "specification/public-api/hyperparameters.md",
+		"metrics": "specification/public-api/metrics.md"
+	},
+	"hyperparameters": [
+		{
+			"name": "C",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 1,
+			"description": "Inverse regularization strength."
+		},
+		{
+			"name": "epsilon",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 0.1,
+			"description": "Width of the insensitive region around the regression target."
+		},
+		{
+			"name": "kernel",
+			"valueSchema": {
+				"enum": ["rbf", "linear", "poly", "sigmoid"]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": "rbf",
+			"description": "Kernel function used by the support-vector model.",
+			"enumDescriptions": {
+				"rbf": "Use the radial basis function kernel.",
+				"linear": "Use the linear kernel.",
+				"poly": "Use the polynomial kernel.",
+				"sigmoid": "Use the sigmoid kernel."
+			}
+		},
+		{
+			"name": "degree",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 3,
+			"description": "Maximum polynomial degree used to expand the input features."
+		},
+		{
+			"name": "gamma",
+			"valueSchema": {
+				"oneOf": [
+					{
+						"enum": ["scale", "auto"]
+					},
+					{
+						"type": "number"
+					}
+				]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": "scale",
+			"description": "Kernel coefficient or rule used to derive it from the data.",
+			"enumDescriptions": {
+				"scale": "Derive gamma from feature count and variance.",
+				"auto": "Derive gamma from feature count."
+			}
+		},
+		{
+			"name": "coef0",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 0,
+			"description": "Independent term used by polynomial and sigmoid kernels."
+		},
+		{
+			"name": "tol",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 0.001,
+			"description": "Convergence threshold used by the selected solver."
+		}
+	],
+	"metrics": [
+		{
+			"id": "progress-max-kkt-violation",
+			"name": "Active-set KKT gap",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.maxKktViolation",
+			"valueType": "number",
+			"description": "Latest finite active-set working-set gap; termination is not necessarily convergence.",
+			"availability": ["When liveMetrics is true and both extrema and their sum are finite."]
+		},
+		{
+			"id": "progress-support-vectors",
+			"name": "Support vectors",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.supportVectors",
+			"valueType": "number",
+			"description": "Nonzero net dual coefficients in the current solve.",
+			"availability": ["When liveMetrics is true on a solver snapshot."]
+		},
+		{
+			"id": "progress-bounded-support-vectors",
+			"name": "Bounded support vectors",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.boundedSupportVectors",
+			"valueType": "number",
+			"description": "Samples with one paired variable at its upper bound and the other zero.",
+			"availability": ["When liveMetrics is true on a solver snapshot."]
+		},
+		{
+			"id": "progress-solver-iterations",
+			"name": "Solver iterations",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.solverIterations",
+			"valueType": "number",
+			"description": "Iterations in the current solve.",
+			"availability": ["When liveMetrics is true on a solver snapshot."]
+		},
+		{
+			"id": "progress-calibrating",
+			"name": "Calibration flag",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.calibrating",
+			"valueType": "number",
+			"description": "Zero for epsilon-SVR.",
+			"availability": ["When liveMetrics is true on a solver snapshot."]
+		}
+	]
+}

@@ -1,0 +1,8 @@
+{
+	"extends": "./tsconfig.scripts.json",
+	"include": [
+		"scripts/evaluation/**/*.ts",
+		"scripts/sklearn-reference/**/*.ts",
+		"scripts/benchmark-sklearn.ts"
+	]
+}

@@ -1,0 +1,240 @@
+{
+	"schemaVersion": 1,
+	"id": "decision-tree-classifier",
+	"name": "Decision Tree Classifier",
+	"lastUpdated": "2026-11-25",
+	"inputScaleSensitivity": {
+		"default": "invariant"
+	},
+	"taskType": "classification",
+	"familyId": "trees",
+	"acronym": "DTC",
+	"description": "Decision Tree Classifier for classification in browser applications.",
+	"documentation": {
+		"modelGuide": "user-guide/models/decision-tree-classifier.md",
+		"inventory": "specification/public-api/models.md",
+		"hyperparameters": "specification/public-api/hyperparameters.md",
+		"metrics": "specification/public-api/metrics.md"
+	},
+	"hyperparameters": [
+		{
+			"name": "categoricalFeatures",
+			"valueSchema": {
+				"oneOf": [
+					{ "type": "null" },
+					{
+						"type": "array",
+						"items": { "type": "integer", "minimum": 0 },
+						"uniqueItems": true
+					},
+					{
+						"type": "object",
+						"required": ["sourceColumns"],
+						"properties": {
+							"sourceColumns": {
+								"type": "array",
+								"items": { "type": "string" },
+								"minItems": 1,
+								"uniqueItems": true
+							}
+						},
+						"additionalProperties": false
+					}
+				]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": null,
+			"description": "Model input indices or ordinal preprocessing source columns to split categorically."
+		},
+		{
+			"name": "criterion",
+			"valueSchema": {
+				"enum": ["gini", "entropy", "log_loss"]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": "gini",
+			"description": "Split-quality measure used to grow the tree.",
+			"enumDescriptions": {
+				"gini": "Choose splits by Gini impurity.",
+				"entropy": "Choose splits by information entropy.",
+				"log_loss": "Choose splits by logarithmic loss."
+			}
+		},
+		{
+			"name": "maxDepth",
+			"valueSchema": {
+				"oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": null,
+			"description": "Maximum depth allowed for the tree."
+		},
+		{
+			"name": "minSamplesSplit",
+			"valueSchema": {
+				"oneOf": [
+					{ "type": "integer", "minimum": 2 },
+					{ "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 }
+				]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 2,
+			"description": "Minimum samples required before a node can split; fractions resolve to max(2, ceil(fraction times fit rows))."
+		},
+		{
+			"name": "minSamplesLeaf",
+			"valueSchema": {
+				"oneOf": [
+					{ "type": "integer", "minimum": 1 },
+					{ "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 }
+				]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 1,
+			"description": "Minimum samples required in each leaf; fractions resolve to max(1, ceil(fraction times fit rows))."
+		},
+		{
+			"name": "minImpurityDecrease",
+			"valueSchema": {
+				"type": "number",
+				"minimum": 0
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 0,
+			"description": "Minimum impurity decrease required for a split."
+		},
+		{
+			"name": "ccpAlpha",
+			"valueSchema": { "type": "number", "minimum": 0 },
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 0,
+			"description": "Cost-complexity pruning threshold; zero preserves the grown tree."
+		},
+		{
+			"name": "maxLeafNodes",
+			"valueSchema": { "oneOf": [{ "type": "integer", "minimum": 2 }, { "type": "null" }] },
+			"required": false,
+			"defaultKind": "fixed",
+			"default": null,
+			"description": "Maximum leaf count for best-first growth, or null for unlimited."
+		},
+		{
+			"name": "classWeight",
+			"valueSchema": {
+				"oneOf": [
+					{ "const": "balanced" },
+					{
+						"type": "object",
+						"additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+					},
+					{ "type": "null" }
+				]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": null,
+			"description": "Class weights. A record maps String(label) to a positive finite weight; each key must match exactly one declared class label, and unlisted classes keep weight 1. The record must be a plain or null-prototype object. 'balanced' uses n / (P * count) for each present class, with P the number of present classes; absent classes have weight 1.",
+			"enumDescriptions": { "balanced": "Select the balanced option." },
+			"example": { "blue": 2.5 }
+		}
+	],
+	"metrics": [
+		{
+			"id": "node-count",
+			"name": "Node count",
+			"kind": "fit-statistic",
+			"surface": "fitted-model-property",
+			"accessor": "nodeCount_",
+			"valueType": "number",
+			"direction": "informational",
+			"description": "Number of nodes in the fitted tree."
+		},
+		{
+			"id": "tree-depth",
+			"name": "Tree depth",
+			"kind": "fit-statistic",
+			"surface": "fitted-model-property",
+			"accessor": "maxDepth_",
+			"valueType": "number",
+			"direction": "informational",
+			"description": "Realised maximum root-to-leaf depth of the fitted tree, with the root at depth 0."
+		},
+		{
+			"id": "leaf-count",
+			"name": "Leaf count",
+			"kind": "fit-statistic",
+			"surface": "fitted-model-property",
+			"accessor": "nLeaves_",
+			"valueType": "number",
+			"direction": "informational",
+			"description": "Number of leaves in the fitted tree."
+		},
+		{
+			"id": "feature-importances",
+			"name": "Feature importances",
+			"kind": "fit-statistic",
+			"surface": "fitted-model-property",
+			"accessor": "featureImportances_",
+			"valueType": "number-array",
+			"direction": "informational",
+			"description": "Mean decrease in impurity per input column, normalised to sum to 1. Unavailable for tree states saved before node statistics were recorded."
+		},
+		{
+			"id": "progress-tree-depth",
+			"name": "Tree depth",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.treeDepth",
+			"valueType": "number",
+			"description": "Deepest created node, with root at depth zero.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		},
+		{
+			"id": "progress-node-count",
+			"name": "Node count",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.nodeCount",
+			"valueType": "number",
+			"description": "Number of nodes created so far.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		},
+		{
+			"id": "progress-leaf-count",
+			"name": "Leaf count",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.leafCount",
+			"valueType": "number",
+			"description": "Number of leaves finalized so far.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		},
+		{
+			"id": "progress-impurity-decrease",
+			"name": "Impurity decrease",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.impurityDecrease",
+			"valueType": "number",
+			"description": "Sum of sample-weighted completed split gains.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		},
+		{
+			"id": "progress-weighted-impurity",
+			"name": "Weighted impurity",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.weightedImpurity",
+			"valueType": "number",
+			"description": "Root impurity less the sum of weighted completed split gains.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		}
+	]
+}

@@ -1,0 +1,139 @@
+{
+	"schemaVersion": 1,
+	"id": "k-neighbors-regressor",
+	"name": "K-Nearest Neighbors Regressor",
+	"lastUpdated": "2026-11-25",
+	"inputScaleSensitivity": {
+		"default": "sensitive"
+	},
+	"taskType": "regression",
+	"familyId": "distance-based",
+	"acronym": "KNN",
+	"description": "K-Nearest Neighbors Regressor for regression in browser applications.",
+	"documentation": {
+		"modelGuide": "user-guide/models/k-neighbors-regressor.md",
+		"inventory": "specification/public-api/models.md",
+		"hyperparameters": "specification/public-api/hyperparameters.md",
+		"metrics": "specification/public-api/metrics.md"
+	},
+	"hyperparameters": [
+		{
+			"name": "nNeighbors",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 5,
+			"description": "Number of training samples considered for each prediction."
+		},
+		{
+			"name": "weights",
+			"valueSchema": {
+				"enum": ["uniform", "distance"]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": "uniform",
+			"description": "How neighboring samples contribute to predictions.",
+			"enumDescriptions": {
+				"uniform": "Give every selected neighbor equal weight.",
+				"distance": "Weight neighbors inversely by distance."
+			}
+		},
+		{
+			"name": "algorithm",
+			"valueSchema": {
+				"enum": ["brute", "kd_tree", "ball_tree"]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": "brute",
+			"description": "Exact search algorithm; tree modes can prune certified Euclidean and Manhattan queries.",
+			"enumDescriptions": {
+				"brute": "Scan all retained rows.",
+				"kd_tree": "Build an exact KD-tree index.",
+				"ball_tree": "Build an exact BallTree index."
+			}
+		},
+		{
+			"name": "leafSize",
+			"valueSchema": {
+				"type": "integer",
+				"minimum": 1
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 30,
+			"description": "Minimum tree leaf size; validated but ignored by brute force.",
+			"appliesWhen": ["algorithm is 'kd_tree' or 'ball_tree'"]
+		},
+		{
+			"name": "metric",
+			"valueSchema": {
+				"enum": ["minkowski", "euclidean", "manhattan"]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": "minkowski",
+			"description": "Distance measure used to compare samples.",
+			"enumDescriptions": {
+				"minkowski": "Use the Minkowski distance with exponent p.",
+				"euclidean": "Use Euclidean distance.",
+				"manhattan": "Use Manhattan distance."
+			}
+		},
+		{
+			"name": "p",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 2,
+			"description": "Exponent used by the Minkowski distance."
+		}
+	],
+	"metrics": [
+		{
+			"id": "fit-sample-count",
+			"name": "Fit sample count",
+			"kind": "fit-statistic",
+			"surface": "fitted-model-property",
+			"accessor": "nSamplesFit_",
+			"valueType": "number",
+			"direction": "informational",
+			"description": "Number of samples retained by the fitted estimator."
+		},
+		{
+			"id": "progress-index-depth",
+			"name": "Index depth",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.indexDepth",
+			"valueType": "number",
+			"description": "Current tree build index depth.",
+			"availability": ["When liveMetrics is true during a tree index build."]
+		},
+		{
+			"id": "progress-index-nodes",
+			"name": "Index nodes",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.indexNodes",
+			"valueType": "number",
+			"description": "Current tree build index nodes.",
+			"availability": ["When liveMetrics is true during a tree index build."]
+		},
+		{
+			"id": "progress-index-leaves",
+			"name": "Index leaves",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.indexLeaves",
+			"valueType": "number",
+			"description": "Current tree build index leaves.",
+			"availability": ["When liveMetrics is true during a tree index build."]
+		}
+	]
+}

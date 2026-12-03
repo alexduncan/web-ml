@@ -1,0 +1,75 @@
+{
+	"$schema": "https://json.schemastore.org/claude-code-settings.json",
+	"permissions": {
+		"defaultMode": "acceptEdits",
+		"allow": [
+			"Bash(git status)",
+			"Bash(git status --short)",
+			"Bash(git status --porcelain)",
+			"Bash(git diff)",
+			"Bash(git diff *)",
+			"Bash(git log)",
+			"Bash(git log *)",
+			"Bash(git show)",
+			"Bash(git show *)",
+			"Bash(git rev-parse --show-toplevel)",
+			"Bash(bun run plans:check)",
+			"Bash(bun run plans:check *)",
+			"Bash(bun run plans:baseline)",
+			"Bash(bun run plans:task *)",
+			"Bash(bun run plans:review *)",
+			"Bash(bun run plans:records *)",
+			"Bash(bun run plans:close *)",
+			"Bash(bun run git:sync *)",
+			"Bash(bun run git:land *)",
+			"Bash(bun run git:status)",
+			"Bash(bun run skills:test)",
+			"Bash(bun test)",
+			"Bash(bun test *)",
+			"Bash(bun run typecheck)",
+			"Bash(bun run validate:model-specifications)",
+			"Bash(bun run verify)"
+		],
+		"ask": [
+			"Bash(git switch *)",
+			"Bash(git checkout *)",
+			"Bash(git rebase *)",
+			"Bash(git merge *)",
+			"Bash(git branch -d *)",
+			"Bash(git branch -D *)",
+			"Bash(git rm *)"
+		],
+		"deny": [
+			"Bash(bun run git:land *--maintainer-approved*)",
+			"Bash(git commit --no-verify)",
+			"Bash(git commit *--no-verify*)",
+			"Bash(git commit -n)",
+			"Bash(git commit -n *)",
+			"Bash(git commit * -n)",
+			"Bash(git commit * -n *)",
+			"Bash(git push *)",
+			"Bash(git remote add *)",
+			"Bash(git reset *)",
+			"Bash(git clean *)",
+			"Bash(git stash *)",
+			"Bash(git checkout -- *)",
+			"Bash(git restore *)",
+			"Bash(rm -rf *)",
+			"Edit(/.claude/skills/**)",
+			"Edit(~/.agents/**)",
+			"Edit(~/.claude/skills/**)",
+			"Edit(~/.claude/agents/**)",
+			"Edit(~/.gemini/config/skills/**)",
+			"Edit(/.agents/skills/zig-wasm-memory-audit/**)"
+		]
+	},
+	"sandbox": {
+		"enabled": true,
+		"failIfUnavailable": true,
+		"autoAllowBashIfSandboxed": false,
+		"allowUnsandboxedCommands": false,
+		"filesystem": {
+			"allowWrite": ["~/.bun/install/cache"]
+		}
+	}
+}

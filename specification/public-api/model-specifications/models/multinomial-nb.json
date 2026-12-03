@@ -1,0 +1,111 @@
+{
+	"schemaVersion": 1,
+	"id": "multinomial-nb",
+	"name": "Multinomial Naive Bayes",
+	"lastUpdated": "2026-12-01",
+	"inputScaleSensitivity": {
+		"default": "not-applicable"
+	},
+	"taskType": "classification",
+	"familyId": "bayesian",
+	"acronym": "MNB",
+	"description": "Multinomial Naive Bayes for classification in browser applications.",
+	"documentation": {
+		"modelGuide": "user-guide/models/multinomial-nb.md",
+		"inventory": "specification/public-api/models.md",
+		"hyperparameters": "specification/public-api/hyperparameters.md",
+		"metrics": "specification/public-api/metrics.md"
+	},
+	"hyperparameters": [
+		{
+			"name": "alpha",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 1,
+			"description": "Additive smoothing or regularization strength."
+		},
+		{
+			"name": "forceAlpha",
+			"valueSchema": {
+				"type": "boolean"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": true,
+			"description": "Whether to preserve the configured smoothing value without applying a lower bound."
+		},
+		{
+			"name": "fitPrior",
+			"valueSchema": {
+				"type": "boolean"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": true,
+			"description": "Whether to estimate class priors from the training data."
+		},
+		{
+			"name": "classPrior",
+			"valueSchema": {
+				"oneOf": [
+					{
+						"type": "array",
+						"minItems": 2,
+						"items": {
+							"type": "number",
+							"minimum": 0
+						}
+					},
+					{
+						"type": "object",
+						"minProperties": 1,
+						"additionalProperties": {
+							"type": "number",
+							"minimum": 0
+						}
+					},
+					{
+						"type": "null"
+					}
+				]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": null,
+			"description": "A dense array in observed portable label order (booleans, ascending numbers, then strings by UTF-16 code units), or a plain record keyed by String(label). Each observed class needs one finite non-negative value and at least one observed value must be positive. Record keys must name exactly one class on the class axis. Values are used as supplied. A zero prior gives an exact zero posterior probability. Explicit priors override fitPrior.",
+			"example": {
+				"2": 0.8,
+				"10": 0.2
+			}
+		}
+	],
+	"metrics": [
+		{
+			"id": "progress-prequential-cross-entropy",
+			"name": "Prequential cross entropy",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.prequentialCrossEntropy",
+			"valueType": "number",
+			"description": "Mean negative true-class log posterior scored against earlier chunks.",
+			"availability": [
+				"When liveMetrics is true after an eligible scored chunk and the cumulative mean is finite."
+			]
+		},
+		{
+			"id": "progress-scored-samples",
+			"name": "Scored samples",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.scoredSamples",
+			"valueType": "number",
+			"description": "Eligible rows whose true class appeared in earlier chunks, including impossible scores.",
+			"availability": [
+				"When liveMetrics is true after a scored chunk; unseen true classes are excluded."
+			]
+		}
+	]
+}

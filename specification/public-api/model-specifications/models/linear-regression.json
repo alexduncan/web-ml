@@ -1,0 +1,222 @@
+{
+	"schemaVersion": 1,
+	"id": "linear-regression",
+	"name": "Linear Regression",
+	"lastUpdated": "2026-11-30",
+	"inputScaleSensitivity": {
+		"default": "sensitive",
+		"when": [
+			{
+				"when": {
+					"solver": "ols",
+					"penalty": "none"
+				},
+				"value": "invariant"
+			}
+		]
+	},
+	"taskType": "regression",
+	"familyId": "linear",
+	"acronym": "LinReg",
+	"description": "Linear Regression for regression in browser applications.",
+	"documentation": {
+		"modelGuide": "user-guide/models/linear-regression.md",
+		"inventory": "specification/public-api/models.md",
+		"hyperparameters": "specification/public-api/hyperparameters.md",
+		"metrics": "specification/public-api/metrics.md"
+	},
+	"hyperparameters": [
+		{
+			"name": "loss",
+			"valueSchema": {
+				"enum": ["squared_error"]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": "squared_error",
+			"description": "Loss function minimized during fitting.",
+			"enumDescriptions": {
+				"squared_error": "Minimize squared prediction error."
+			}
+		},
+		{
+			"name": "penalty",
+			"valueSchema": {
+				"enum": ["none", "l2"]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": "none",
+			"description": "Regularization applied to the fitted coefficients.",
+			"enumDescriptions": {
+				"none": "No coefficient penalty.",
+				"l2": "L2 coefficient penalty."
+			}
+		},
+		{
+			"name": "alpha",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 1,
+			"description": "Additive smoothing or regularization strength."
+		},
+		{
+			"name": "solver",
+			"valueSchema": {
+				"enum": ["ols", "sgd", "adam"]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": "ols",
+			"description": "Optimization algorithm used to fit the model.",
+			"enumDescriptions": {
+				"ols": "Ordinary least-squares solution.",
+				"sgd": "Stochastic gradient descent with full-batch updates.",
+				"adam": "Adaptive moment estimation with full-batch updates."
+			}
+		},
+		{
+			"name": "learningRate",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "conditional",
+			"description": "Step size configurable when solver is 'sgd' (default 0.01). When solver is 'adam', the step size is fixed at 0.001 (an explicit 0.001 is accepted and any other value is rejected); 'ols' ignores this option.",
+			"defaultBy": [
+				{
+					"when": {
+						"solver": "sgd"
+					},
+					"value": 0.01
+				},
+				{
+					"when": {
+						"solver": "adam"
+					},
+					"value": 0.001
+				}
+			],
+			"appliesWhen": ["solver is 'sgd'"]
+		},
+		{
+			"name": "maxIter",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 1000,
+			"description": "Maximum number of optimizer updates."
+		},
+		{
+			"name": "maxIterations",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 1000,
+			"description": "Maximum number of optimizer updates.",
+			"aliasOf": "maxIter",
+			"aliasPrecedence": "primary-wins"
+		},
+		{
+			"name": "tol",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 0.000001,
+			"description": "Convergence threshold used by the selected solver."
+		},
+		{
+			"name": "tolerance",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 0.000001,
+			"description": "Relative threshold used to stop when cluster centers stabilize.",
+			"aliasOf": "tol",
+			"aliasPrecedence": "primary-wins"
+		},
+		{
+			"name": "fitIntercept",
+			"valueSchema": {
+				"type": "boolean"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": true,
+			"description": "Whether to fit an intercept term."
+		}
+	],
+	"metrics": [
+		{
+			"id": "progress-loss",
+			"name": "Loss",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.loss",
+			"valueType": "number",
+			"description": "Objective loss, always reported when available.",
+			"availability": ["When the progress snapshot is emitted."]
+		},
+		{
+			"id": "progress-gradient-norm",
+			"name": "Gradient norm",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.gradientNorm",
+			"valueType": "number",
+			"description": "Norm of the smooth pre-update gradient, including L2 regularization.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		},
+		{
+			"id": "progress-weight-norm",
+			"name": "Weight norm",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.weightNorm",
+			"valueType": "number",
+			"description": "Norm of post-update coefficients, excluding the intercept.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		},
+		{
+			"id": "progress-convergence",
+			"name": "Convergence",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.convergence",
+			"valueType": "number",
+			"description": "Absolute change in loss since the preceding update.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		},
+		{
+			"id": "progress-rank",
+			"name": "Rank",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.rank",
+			"valueType": "number",
+			"description": "Numerical rank returned by the OLS solver.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		},
+		{
+			"id": "progress-condition-number",
+			"name": "Condition number",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.conditionNumber",
+			"valueType": "number",
+			"description": "Thin unregularized design singular-value ratio, or Infinity for an exactly zero retained minimum.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		}
+	]
+}

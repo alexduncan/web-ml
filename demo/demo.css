@@ -1,0 +1,128 @@
+@import "@picocss/pico/css/pico.css";
+@import "@picocss/pico/css/pico.colors.css";
+
+:root {
+	color: #e8edf4;
+	color-scheme: light;
+	font-weight: 400;
+	line-height: 1.5;
+	font-family:
+		system-ui,
+		-apple-system,
+		BlinkMacSystemFont,
+		"Segoe UI",
+		sans-serif;
+	font-synthesis: none;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+}
+
+.diagnostics {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+}
+
+.diagnostic {
+	flex: 1 1 auto;
+	border-radius: 0.5rem;
+	background: var(--pico-color-azure-100);
+	padding: 0.5rem;
+}
+
+.diagnostic small {
+	color: var(--pico-color-azure-500);
+	font-size: 0.625rem;
+}
+
+.diagnostic p {
+	margin: 0;
+	color: var(--pico-color-sand-900);
+	font-variant-numeric: tabular-nums;
+}
+
+.diagnostic button {
+	cursor: pointer;
+	border: none;
+	border-radius: 0.25rem;
+	background: var(--pico-color-azure-300);
+	padding: 0.25rem 0.5rem;
+}
+
+.model-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+	gap: 1rem;
+}
+
+.model {
+	margin: 0;
+	border: 3px solid var(--pico-color-sand-100);
+	border-radius: 0.65rem;
+	padding: 1rem;
+	min-width: 0;
+}
+
+.model[data-state="complete"] {
+	border-color: var(--pico-color-green-300);
+}
+
+.model[data-state="failed"] {
+	border-color: var(--pico-color-red-500);
+}
+
+.model-name {
+	margin-bottom: 0.75rem;
+	font-size: 1.1rem;
+}
+
+.model-progress {
+	display: block;
+	margin: 0.75rem 0;
+	width: 100%;
+}
+
+.model-status {
+	margin-bottom: 0;
+	min-height: 1.5em;
+	font-size: 0.9rem;
+}
+
+.model-metrics {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+	gap: 0.65rem;
+	margin-top: 1rem;
+}
+
+.metric {
+	display: grid;
+	gap: 0.25rem;
+	border-radius: 0.375rem;
+	background: var(--pico-color-sand-100);
+	padding: 0.5rem;
+	min-width: 0;
+}
+
+.metric small {
+	color: var(--pico-color-sand-500);
+	font-size: 0.625rem;
+}
+
+.metric strong {
+	color: var(--pico-color-sand-900);
+	font-size: 1rem;
+	font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.model-progress {
+		accent-color: #65c39a;
+	}
+}

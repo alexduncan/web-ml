@@ -1,0 +1,122 @@
+{
+	"name": "web-ml",
+	"version": "0.4.0",
+	"description": "Multi-threaded machine learning library for web browsers.",
+	"author": "Alex Duncan",
+	"keywords": [
+		"machine-learning",
+		"web-workers",
+		"webassembly",
+		"wasm",
+		"typescript",
+		"browser",
+		"sharedarraybuffer"
+	],
+	"module": "./dist/index.js",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		},
+		"./model-specifications": "./specification/public-api/model-specifications/index.json",
+		"./model-specifications/schema": "./specification/public-api/model-specifications/schema.json",
+		"./model-specifications/*": "./specification/public-api/model-specifications/models/*.json",
+		"./training-worker/linear": "./dist/training-worker-linear.js",
+		"./training-worker/logistic": "./dist/training-worker-logistic.js",
+		"./training-worker/mlp": "./dist/training-worker-mlp.js",
+		"./training-worker/clustering": "./dist/training-worker-clustering.js",
+		"./training-worker/pca": "./dist/training-worker-pca.js",
+		"./training-worker/tree": "./dist/training-worker-tree.js",
+		"./training-worker/neighbors": "./dist/training-worker-neighbors.js",
+		"./training-worker/naive-bayes": "./dist/training-worker-naive-bayes.js",
+		"./training-worker/svm": "./dist/training-worker-svm.js",
+		"./training-orchestrator": "./dist/training-orchestrator.js",
+		"./training-orchestrator-dedicated": "./dist/training-orchestrator-dedicated.js",
+		"./training-worker-probe": "./dist/training-worker-probe.js",
+		"./wasm/linear-regression.v2.wasm": "./dist/wasm/linear-regression.v2.wasm",
+		"./wasm/logistic-regression.v1.wasm": "./dist/wasm/logistic-regression.v1.wasm"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/alexduncan/web-ml.git"
+	},
+	"homepage": "https://github.com/alexduncan/web-ml",
+	"bugs": {
+		"url": "https://github.com/alexduncan/web-ml/issues"
+	},
+	"license": "Apache-2.0",
+	"files": [
+		"dist",
+		"specification/public-api",
+		"user-guide/",
+		"README.md",
+		"LICENSE.md",
+		"THIRD-PARTY-NOTICES.md"
+	],
+	"scripts": {
+		"build": "bun run build:svm-wasm && bun run build:zig-wasm && bun run build:js && bun run build:types",
+		"build:svm-wasm": "bash scripts/build-svm-wasm.sh",
+		"build:zig-wasm": "bash scripts/build-zig-wasm.sh",
+		"build:js": "bun run scripts/build-browser.ts && bun run scripts/verify-worker-bundles.ts && bun run scripts/verify-bundled-numpy-ts.ts && rm -f dist/training-worker.js dist/src/training/training-worker.d.ts && mkdir -p dist/wasm && cp src/models/support-vector-machines/wasm/libsvm.js dist/wasm/libsvm.js && cp src/models/support-vector-machines/wasm/libsvm.wasm dist/wasm/libsvm.wasm && cp src/models/support-vector-machines/vendor/libsvm/COPYRIGHT dist/wasm/LIBSVM-COPYRIGHT",
+		"build:types": "bunx tsc -p tsconfig.build.json && bun run validate:model-specifications && bun run scripts/verify-public-package.ts",
+		"typecheck": "bunx tsc --noEmit && bunx tsc -p tsconfig.evaluation.json --noEmit",
+		"validate:model-specifications": "bun run scripts/validate-model-specifications.ts",
+		"test": "bun run build:svm-wasm && bun run build:zig-wasm && bun test",
+		"check:test-environment": "bash scripts/check-test-environment.sh",
+		"benchmark:linear-wasm": "bun run scripts/benchmark-linear-wasm.ts",
+		"benchmark:sklearn": "bun run scripts/benchmark-sklearn.ts",
+		"evaluation:quality": "bun run scripts/evaluation/quality.ts",
+		"evaluation:robustness": "bun run scripts/evaluation/robustness.ts",
+		"evaluation:browser": "bun run scripts/evaluation/browser-benchmark.ts",
+		"evaluation:report": "bun run scripts/evaluation/report.ts",
+		"fetch:datasets": "bun run scripts/fetch-datasets.ts",
+		"format": "python3 \"$HOME/.agents/skills/implement/scripts/format_repo.py\" --write",
+		"format:check": "python3 \"$HOME/.agents/skills/implement/scripts/format_repo.py\" --check",
+		"pack:release": "bun run scripts/pack-release.ts",
+		"release": "bun run scripts/release.ts",
+		"verify": "bun run typecheck && bun run build && bun run plans:baseline",
+		"plans:check": "python3 \"${AGENT_WORKFLOW_SKILLS:-$HOME/.agents/skills}/create-plan/scripts/validate_plan.py\"",
+		"plans:review": "python3 \"${AGENT_WORKFLOW_SKILLS:-$HOME/.agents/skills}/verify-plan/scripts/review_gate.py\"",
+		"plans:task": "python3 \"${AGENT_WORKFLOW_SKILLS:-$HOME/.agents/skills}/implement/scripts/task_gate.py\"",
+		"plans:close": "python3 \"${AGENT_WORKFLOW_SKILLS:-$HOME/.agents/skills}/verify-implementation/scripts/close_plan.py\"",
+		"plans:records": "python3 \"${AGENT_WORKFLOW_SKILLS:-$HOME/.agents/skills}/create-plan/scripts/plan_records.py\"",
+		"plans:baseline": "python3 \"${AGENT_WORKFLOW_SKILLS:-$HOME/.agents/skills}/implement/scripts/check_baseline.py\"",
+		"git:sync": "python3 \"${AGENT_WORKFLOW_SKILLS:-$HOME/.agents/skills}/implement/scripts/git_land.py\" sync",
+		"git:land": "python3 \"${AGENT_WORKFLOW_SKILLS:-$HOME/.agents/skills}/implement/scripts/git_land.py\" land",
+		"git:status": "python3 \"${AGENT_WORKFLOW_SKILLS:-$HOME/.agents/skills}/implement/scripts/git_land.py\" status",
+		"git:release": "python3 \"${AGENT_WORKFLOW_SKILLS:-$HOME/.agents/skills}/implement/scripts/git_land.py\" release",
+		"git:tidy": "python3 \"${AGENT_WORKFLOW_SKILLS:-$HOME/.agents/skills}/implement/scripts/git_land.py\" tidy",
+		"docs": "typedoc index.ts --excludeInternal --cleanOutputDir",
+		"serve:doc": "bunx serve docs",
+		"serve:demo": "bun run scripts/serve-demo.ts",
+		"build:demo": "bun run scripts/build-demo.ts"
+	},
+	"dependencies": {},
+	"devDependencies": {
+		"@picocss/pico": "^2.1.1",
+		"@types/bun": "^1.4.5",
+		"eslint-plugin-tsdoc": "^0.5.4",
+		"fake-indexeddb": "^6.2.8",
+		"idb": "^8.0.4",
+		"numpy-ts": "^1.8.0",
+		"playwright-core": "1.65.1",
+		"prettier": "3.9.10",
+		"prettier-plugin-css-order": "^2.2.0",
+		"typedoc": "^0.28.20"
+	},
+	"peerDependencies": {
+		"typescript": "^5.9.3"
+	},
+	"typedocOptions": {
+		"entryPoints": [
+			"index.ts"
+		],
+		"out": "docs",
+		"plugin": [
+			"./typedoc-mathjax.mjs"
+		]
+	}
+}

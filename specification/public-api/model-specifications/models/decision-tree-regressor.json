@@ -1,0 +1,212 @@
+{
+	"schemaVersion": 1,
+	"id": "decision-tree-regressor",
+	"name": "Decision Tree Regressor",
+	"lastUpdated": "2026-11-25",
+	"inputScaleSensitivity": {
+		"default": "invariant"
+	},
+	"taskType": "regression",
+	"familyId": "trees",
+	"acronym": "DTR",
+	"description": "Decision Tree Regressor for regression in browser applications.",
+	"documentation": {
+		"modelGuide": "user-guide/models/decision-tree-regressor.md",
+		"inventory": "specification/public-api/models.md",
+		"hyperparameters": "specification/public-api/hyperparameters.md",
+		"metrics": "specification/public-api/metrics.md"
+	},
+	"hyperparameters": [
+		{
+			"name": "categoricalFeatures",
+			"valueSchema": {
+				"oneOf": [
+					{ "type": "null" },
+					{
+						"type": "array",
+						"items": { "type": "integer", "minimum": 0 },
+						"uniqueItems": true
+					},
+					{
+						"type": "object",
+						"required": ["sourceColumns"],
+						"properties": {
+							"sourceColumns": {
+								"type": "array",
+								"items": { "type": "string" },
+								"minItems": 1,
+								"uniqueItems": true
+							}
+						},
+						"additionalProperties": false
+					}
+				]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": null,
+			"description": "Model input indices or ordinal preprocessing source columns to split categorically."
+		},
+		{
+			"name": "criterion",
+			"valueSchema": {
+				"enum": ["squared_error", "friedman_mse", "absolute_error", "poisson"]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": "squared_error",
+			"description": "Split-quality measure used to grow the tree.",
+			"enumDescriptions": {
+				"squared_error": "Minimize squared prediction error.",
+				"friedman_mse": "Choose splits using Friedman mean squared error.",
+				"absolute_error": "Choose splits by absolute error.",
+				"poisson": "Choose splits using Poisson deviance."
+			}
+		},
+		{
+			"name": "maxDepth",
+			"valueSchema": {
+				"oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": null,
+			"description": "Maximum depth allowed for the tree."
+		},
+		{
+			"name": "minSamplesSplit",
+			"valueSchema": {
+				"oneOf": [
+					{ "type": "integer", "minimum": 2 },
+					{ "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 }
+				]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 2,
+			"description": "Minimum samples required before a node can split; fractions resolve to max(2, ceil(fraction times fit rows))."
+		},
+		{
+			"name": "minSamplesLeaf",
+			"valueSchema": {
+				"oneOf": [
+					{ "type": "integer", "minimum": 1 },
+					{ "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 }
+				]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 1,
+			"description": "Minimum samples required in each leaf; fractions resolve to max(1, ceil(fraction times fit rows))."
+		},
+		{
+			"name": "minImpurityDecrease",
+			"valueSchema": {
+				"type": "number",
+				"minimum": 0
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 0,
+			"description": "Minimum impurity decrease required for a split."
+		},
+		{
+			"name": "ccpAlpha",
+			"valueSchema": { "type": "number", "minimum": 0 },
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 0,
+			"description": "Cost-complexity pruning threshold; zero preserves the grown tree."
+		},
+		{
+			"name": "maxLeafNodes",
+			"valueSchema": { "oneOf": [{ "type": "integer", "minimum": 2 }, { "type": "null" }] },
+			"required": false,
+			"defaultKind": "fixed",
+			"default": null,
+			"description": "Maximum leaf count for best-first growth, or null for unlimited."
+		}
+	],
+	"metrics": [
+		{
+			"id": "leaf-count",
+			"name": "Leaf count",
+			"kind": "fit-statistic",
+			"surface": "fitted-model-property",
+			"accessor": "nLeaves_",
+			"valueType": "number",
+			"direction": "informational",
+			"description": "Number of leaves in the fitted tree."
+		},
+		{
+			"id": "node-count",
+			"name": "Node count",
+			"kind": "fit-statistic",
+			"surface": "fitted-model-property",
+			"accessor": "nodeCount_",
+			"valueType": "number",
+			"direction": "informational",
+			"description": "Number of nodes in the fitted tree."
+		},
+		{
+			"id": "tree-depth",
+			"name": "Tree depth",
+			"kind": "fit-statistic",
+			"surface": "fitted-model-property",
+			"accessor": "maxDepth_",
+			"valueType": "number",
+			"direction": "informational",
+			"description": "Maximum root-to-leaf depth of the fitted tree."
+		},
+		{
+			"id": "progress-tree-depth",
+			"name": "Tree depth",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.treeDepth",
+			"valueType": "number",
+			"description": "Deepest created node, with root at depth zero.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		},
+		{
+			"id": "progress-node-count",
+			"name": "Node count",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.nodeCount",
+			"valueType": "number",
+			"description": "Number of nodes created so far.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		},
+		{
+			"id": "progress-leaf-count",
+			"name": "Leaf count",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.leafCount",
+			"valueType": "number",
+			"description": "Number of leaves finalized so far.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		},
+		{
+			"id": "progress-impurity-decrease",
+			"name": "Impurity decrease",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.impurityDecrease",
+			"valueType": "number",
+			"description": "Sum of sample-weighted completed split gains.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		},
+		{
+			"id": "progress-weighted-impurity",
+			"name": "Weighted impurity",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.weightedImpurity",
+			"valueType": "number",
+			"description": "Root impurity less the sum of weighted completed split gains.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		}
+	]
+}

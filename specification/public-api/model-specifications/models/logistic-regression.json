@@ -1,0 +1,261 @@
+{
+	"schemaVersion": 1,
+	"id": "logistic-regression",
+	"name": "Logistic Regression",
+	"lastUpdated": "2026-12-03",
+	"inputScaleSensitivity": {
+		"default": "sensitive"
+	},
+	"taskType": "classification",
+	"familyId": "linear",
+	"acronym": "LogReg",
+	"description": "Logistic Regression for classification in browser applications.",
+	"documentation": {
+		"modelGuide": "user-guide/models/logistic-regression.md",
+		"inventory": "specification/public-api/models.md",
+		"hyperparameters": "specification/public-api/hyperparameters.md",
+		"metrics": "specification/public-api/metrics.md"
+	},
+	"hyperparameters": [
+		{
+			"name": "multiClass",
+			"valueSchema": {
+				"enum": ["ovr", "multinomial"]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": "ovr",
+			"description": "Strategy used to extend logistic regression to three or more classes. Two-class fits are the same for both values. 'multinomial' cannot be combined with multiLabel.",
+			"enumDescriptions": {
+				"ovr": "Fit one independent sigmoid classifier per class.",
+				"multinomial": "Fit one softmax model over all classes with cross-entropy loss; probabilities sum to one."
+			},
+			"appliesWhen": ["multiLabel is false", "three or more classes are configured"]
+		},
+		{
+			"name": "multiLabel",
+			"valueSchema": {
+				"type": "boolean"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": false,
+			"description": "Whether to fit one independent output for each target label."
+		},
+		{
+			"name": "penalty",
+			"valueSchema": {
+				"enum": ["none", "l1", "l2", "elasticnet"]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": "none",
+			"description": "Regularization applied to the fitted coefficients.",
+			"enumDescriptions": {
+				"none": "No coefficient penalty.",
+				"l1": "L1 coefficient penalty.",
+				"l2": "L2 coefficient penalty.",
+				"elasticnet": "Combined L1 and L2 coefficient penalty."
+			}
+		},
+		{
+			"name": "C",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 1,
+			"description": "Inverse regularization strength."
+		},
+		{
+			"name": "l1Ratio",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 0.5,
+			"description": "Mix between L1 and L2 regularization for elastic-net."
+		},
+		{
+			"name": "classWeight",
+			"valueSchema": {
+				"oneOf": [
+					{
+						"const": "balanced"
+					},
+					{
+						"type": "object",
+						"additionalProperties": {
+							"type": "number",
+							"exclusiveMinimum": 0
+						}
+					},
+					{
+						"type": "null"
+					}
+				]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": null,
+			"description": "Class weights. A record maps String(label) to a positive finite weight; each key must match exactly one declared class label, and unlisted classes keep weight 1. The record must be a plain or null-prototype object. 'balanced' weights classes inversely to their frequency in each fit.",
+			"enumDescriptions": {
+				"balanced": "Select the balanced option."
+			},
+			"example": {
+				"blue": 2.5
+			}
+		},
+		{
+			"name": "solver",
+			"valueSchema": {
+				"enum": ["sgd", "adam", "lbfgs", "coordinate_descent"]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": "adam",
+			"description": "Optimization algorithm used to fit the model.",
+			"enumDescriptions": {
+				"sgd": "Stochastic gradient descent with full-batch updates.",
+				"adam": "Adaptive moment estimation with full-batch updates.",
+				"lbfgs": "Limited-memory quasi-Newton optimization.",
+				"coordinate_descent": "Cyclic proximal coordinate updates."
+			}
+		},
+		{
+			"name": "fitIntercept",
+			"valueSchema": {
+				"type": "boolean"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": true,
+			"description": "Whether to fit an intercept term."
+		},
+		{
+			"name": "learningRate",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "conditional",
+			"description": "Step size configurable when solver is 'sgd' (default 0.01). When solver is 'adam', the step size is fixed at 0.001 (an explicit 0.001 is accepted and any other value is rejected); 'lbfgs' and 'coordinate_descent' reject this option.",
+			"defaultBy": [
+				{
+					"when": {
+						"solver": "sgd"
+					},
+					"value": 0.01
+				},
+				{
+					"when": {
+						"solver": "adam"
+					},
+					"value": 0.001
+				}
+			],
+			"appliesWhen": ["solver is 'sgd'"]
+		},
+		{
+			"name": "maxIter",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 1000,
+			"description": "Maximum number of optimizer updates."
+		},
+		{
+			"name": "nIterations",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 1000,
+			"description": "Maximum number of optimizer updates.",
+			"aliasOf": "maxIter",
+			"aliasPrecedence": "alias-wins"
+		},
+		{
+			"name": "tol",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "conditional",
+			"description": "Convergence threshold used by the selected solver.",
+			"defaultBy": [
+				{
+					"when": {
+						"solver": "sgd"
+					},
+					"value": 0.000001
+				},
+				{
+					"when": {
+						"solver": "adam"
+					},
+					"value": 0.000001
+				},
+				{
+					"when": {
+						"solver": "lbfgs"
+					},
+					"value": 0.0001
+				},
+				{
+					"when": {
+						"solver": "coordinate_descent"
+					},
+					"value": 0.0001
+				}
+			]
+		},
+		{
+			"name": "threshold",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 0.5,
+			"description": "Probability cutoff, compared with >=, for the second classLabels entry (or each multi-label output)."
+		}
+	],
+	"metrics": [
+		{
+			"id": "progress-loss",
+			"name": "Loss",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.loss",
+			"valueType": "number",
+			"description": "Solver objective loss, always reported when available.",
+			"availability": ["When the progress snapshot is emitted."]
+		},
+		{
+			"id": "progress-parameter-change",
+			"name": "Parameter change",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.parameterChange",
+			"valueType": "number",
+			"description": "Norm of the full post-update parameter difference.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		},
+		{
+			"id": "progress-convergence",
+			"name": "Convergence",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.convergence",
+			"valueType": "number",
+			"description": "The selected solver stopping statistic.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		}
+	]
+}

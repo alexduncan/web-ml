@@ -1,0 +1,101 @@
+{
+	"schemaVersion": 1,
+	"models": [
+		{
+			"id": "bernoulli-nb",
+			"name": "Bernoulli Naive Bayes",
+			"taskType": "classification",
+			"file": "models/bernoulli-nb.json"
+		},
+		{
+			"id": "gaussian-nb",
+			"name": "Gaussian Naive Bayes",
+			"taskType": "classification",
+			"file": "models/gaussian-nb.json"
+		},
+		{
+			"id": "multinomial-nb",
+			"name": "Multinomial Naive Bayes",
+			"taskType": "classification",
+			"file": "models/multinomial-nb.json"
+		},
+		{
+			"id": "k-neighbors-classifier",
+			"name": "K-Nearest Neighbors Classifier",
+			"taskType": "classification",
+			"file": "models/k-neighbors-classifier.json"
+		},
+		{
+			"id": "k-neighbors-regressor",
+			"name": "K-Nearest Neighbors Regressor",
+			"taskType": "regression",
+			"file": "models/k-neighbors-regressor.json"
+		},
+		{
+			"id": "linear-regression",
+			"name": "Linear Regression",
+			"taskType": "regression",
+			"file": "models/linear-regression.json"
+		},
+		{
+			"id": "logistic-regression",
+			"name": "Logistic Regression",
+			"taskType": "classification",
+			"file": "models/logistic-regression.json"
+		},
+		{
+			"id": "polynomial-regression",
+			"name": "Polynomial Regression",
+			"taskType": "regression",
+			"file": "models/polynomial-regression.json"
+		},
+		{
+			"id": "mlp-classifier",
+			"name": "Multi-layer Perceptron Classifier",
+			"taskType": "classification",
+			"file": "models/mlp-classifier.json"
+		},
+		{
+			"id": "mlp-regressor",
+			"name": "Multi-layer Perceptron Regressor",
+			"taskType": "regression",
+			"file": "models/mlp-regressor.json"
+		},
+		{
+			"id": "support-vector-classifier",
+			"name": "Support Vector Classifier",
+			"taskType": "classification",
+			"file": "models/support-vector-classifier.json"
+		},
+		{
+			"id": "support-vector-regressor",
+			"name": "Support Vector Regressor",
+			"taskType": "regression",
+			"file": "models/support-vector-regressor.json"
+		},
+		{
+			"id": "decision-tree-classifier",
+			"name": "Decision Tree Classifier",
+			"taskType": "classification",
+			"file": "models/decision-tree-classifier.json"
+		},
+		{
+			"id": "decision-tree-regressor",
+			"name": "Decision Tree Regressor",
+			"taskType": "regression",
+			"file": "models/decision-tree-regressor.json"
+		},
+		{
+			"id": "k-means",
+			"name": "K-Means",
+			"taskType": "clustering",
+			"file": "models/k-means.json"
+		},
+		{
+			"id": "pca",
+			"name": "Principal Component Analysis",
+			"taskType": "dimensionality-reduction",
+			"file": "models/pca.json"
+		}
+	]
+}

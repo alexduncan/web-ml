@@ -1,0 +1,81 @@
+{
+	"schemaVersion": 1,
+	"id": "pca",
+	"name": "Principal Component Analysis",
+	"lastUpdated": "2026-11-25",
+	"inputScaleSensitivity": {
+		"default": "sensitive",
+		"when": [
+			{
+				"when": {
+					"scale": true
+				},
+				"value": "invariant"
+			}
+		]
+	},
+	"taskType": "dimensionality-reduction",
+	"familyId": "dimensionality-reduction",
+	"acronym": "PCA",
+	"description": "Principal Component Analysis for dimensionality reduction in browser applications.",
+	"documentation": {
+		"modelGuide": "user-guide/models/pca.md",
+		"inventory": "specification/public-api/models.md",
+		"hyperparameters": "specification/public-api/hyperparameters.md",
+		"metrics": "specification/public-api/metrics.md"
+	},
+	"hyperparameters": [
+		{
+			"name": "nComponents",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": "min(sampleCount, featureCount)",
+			"description": "Number of principal components to retain."
+		},
+		{
+			"name": "center",
+			"valueSchema": {
+				"type": "boolean"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": true,
+			"description": "Whether to subtract feature means before decomposition."
+		},
+		{
+			"name": "scale",
+			"valueSchema": {
+				"type": "boolean"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": false,
+			"description": "Whether to scale features before decomposition."
+		}
+	],
+	"metrics": [
+		{
+			"id": "explained-variance",
+			"name": "Explained variance",
+			"kind": "fit-statistic",
+			"surface": "fitted-model-property",
+			"accessor": "explained_variance_",
+			"valueType": "numeric-tensor",
+			"direction": "informational",
+			"description": "Variance represented by each retained principal component."
+		},
+		{
+			"id": "explained-variance-ratio",
+			"name": "Explained variance ratio",
+			"kind": "fit-statistic",
+			"surface": "fitted-model-property",
+			"accessor": "explained_variance_ratio_",
+			"valueType": "numeric-tensor",
+			"direction": "higher-is-better",
+			"description": "Fraction of total variance represented by each retained principal component."
+		}
+	]
+}

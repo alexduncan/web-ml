@@ -1,0 +1,125 @@
+{
+	"schemaVersion": 1,
+	"id": "gaussian-nb",
+	"name": "Gaussian Naive Bayes",
+	"lastUpdated": "2026-12-01",
+	"inputScaleSensitivity": {
+		"default": "invariant"
+	},
+	"taskType": "classification",
+	"familyId": "bayesian",
+	"acronym": "GNB",
+	"description": "Gaussian Naive Bayes for classification in browser applications.",
+	"documentation": {
+		"modelGuide": "user-guide/models/gaussian-nb.md",
+		"inventory": "specification/public-api/models.md",
+		"hyperparameters": "specification/public-api/hyperparameters.md",
+		"metrics": "specification/public-api/metrics.md"
+	},
+	"hyperparameters": [
+		{
+			"name": "classPrior",
+			"valueSchema": {
+				"oneOf": [
+					{
+						"type": "array",
+						"minItems": 2,
+						"items": {
+							"type": "number",
+							"minimum": 0
+						}
+					},
+					{
+						"type": "object",
+						"minProperties": 1,
+						"additionalProperties": {
+							"type": "number",
+							"minimum": 0
+						}
+					},
+					{
+						"type": "null"
+					}
+				]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": null,
+			"description": "A dense array in observed portable label order (booleans, ascending numbers, then strings by UTF-16 code units), or a plain record keyed by String(label). Each observed class needs one finite non-negative value and at least one observed value must be positive. Record keys must name exactly one class on the class axis. Values are used as supplied. A zero prior gives an exact zero posterior probability. Null without an alias learns empirical priors.",
+			"example": {
+				"2": 0.8,
+				"10": 0.2
+			}
+		},
+		{
+			"name": "priors",
+			"valueSchema": {
+				"oneOf": [
+					{
+						"type": "array",
+						"minItems": 2,
+						"items": {
+							"type": "number",
+							"minimum": 0
+						}
+					},
+					{
+						"type": "object",
+						"minProperties": 1,
+						"additionalProperties": {
+							"type": "number",
+							"minimum": 0
+						}
+					},
+					{
+						"type": "null"
+					}
+				]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": null,
+			"description": "Alias of classPrior. Used when classPrior is omitted or null. Entries follow the same array and label-keyed record rules.",
+			"example": {
+				"2": 0.8,
+				"10": 0.2
+			},
+			"aliasOf": "classPrior",
+			"aliasPrecedence": "primary-wins"
+		},
+		{
+			"name": "varSmoothing",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 1e-9,
+			"description": "Fraction of the largest global feature variance added to class variances. Let s be that largest variance, or 1 when it is zero. Effective variance is max(classVariance + varSmoothing * s, Number.EPSILON * s)."
+		}
+	],
+	"metrics": [
+		{
+			"id": "progress-variance-change",
+			"name": "Variance change",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.varianceChange",
+			"valueType": "number",
+			"description": "Norm of the change in unsmoothed population variances for previously observed class-feature pairs.",
+			"availability": [
+				"When liveMetrics is true and a class was observed at both chunk boundaries; omitted for a non-finite norm."
+			]
+		},
+		{
+			"id": "progress-zero-variance-count",
+			"name": "Zero variance count",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.zeroVarianceCount",
+			"valueType": "number",
+			"description": "Observed class-feature pairs with exactly zero unsmoothed M2.",
+			"availability": ["When liveMetrics is true after any chunk."]
+		}
+	]
+}

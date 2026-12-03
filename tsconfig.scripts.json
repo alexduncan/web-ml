@@ -1,0 +1,9 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"types": ["@types/bun"],
+		"lib": ["ESNext", "DOM", "DOM.Iterable"]
+	},
+	"include": ["scripts/**/*.ts"],
+	"exclude": ["dist", "scratch", "docs"]
+}

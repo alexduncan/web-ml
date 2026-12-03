@@ -1,0 +1,1 @@
+{"agent":"Codex","authorisation_commit_oid":"9aa4e27aa10da4ce53eb94ff436cdcb039bd810a","authorisation_sha256":"e01184d3e5bc57b4a0b8fc91475fd4b34cf6b64eab8d71217316682a081c1a5d","fix_oid":"2a9601c6098227df4640d5966955f0385e354a38","model":"GPT-6","schema":1,"session":"refs/heads/session/diagnostics-independent-attest","slug":"pre-training-dataset-diagnostics"}

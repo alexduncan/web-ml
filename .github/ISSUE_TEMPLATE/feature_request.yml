@@ -1,0 +1,29 @@
+name: Feature request
+description: Propose a new general-purpose library capability.
+labels: [enhancement]
+body:
+    - type: markdown
+      attributes:
+          value: |
+              `web-ml` is a general-purpose browser machine-learning library. Describe the capability in library terms, not a particular application's screens or workflow. See [the project vision](../../specification/VISION.md) for scope and principles.
+    - type: textarea
+      id: capability
+      attributes:
+          label: Capability
+          description: What should the library be able to do?
+      validations:
+          required: true
+    - type: textarea
+      id: motivation
+      attributes:
+          label: Motivation and alternatives
+          description: What problem does this solve, and what have you tried?
+      validations:
+          required: true
+    - type: textarea
+      id: vision
+      attributes:
+          label: Fit with the vision
+          description: Which principles in specification/VISION.md does this affect, and how does it stay within scope?
+      validations:
+          required: false

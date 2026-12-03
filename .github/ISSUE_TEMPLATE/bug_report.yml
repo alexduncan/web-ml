@@ -1,0 +1,52 @@
+name: Bug report
+description: Report incorrect behaviour, a numerical problem, or a confusing error.
+labels: [bug]
+body:
+    - type: markdown
+      attributes:
+          value: |
+              Thanks for reporting. Please do not use this form for security vulnerabilities; follow [SECURITY.md](../../SECURITY.md) instead. Check [current limitations](../../specification/public-api/current-limitations.md) first, and remove private data from logs and examples.
+    - type: input
+      id: version
+      attributes:
+          label: web-ml version
+      validations:
+          required: true
+    - type: input
+      id: algorithm
+      attributes:
+          label: Algorithm or API
+          description: For example logistic regression, SVM, or `createTrainingClient`.
+      validations:
+          required: true
+    - type: input
+      id: environment
+      attributes:
+          label: Browser and operating system
+          description: Include versions and whether the page is served over HTTPS or localhost.
+      validations:
+          required: true
+    - type: dropdown
+      id: isolation
+      attributes:
+          label: Cross-origin isolation (COOP/COEP)
+          options:
+              - Enabled (crossOriginIsolated is true)
+              - Not enabled
+              - Not sure
+      validations:
+          required: true
+    - type: textarea
+      id: reproduction
+      attributes:
+          label: Minimal reproduction
+          description: Steps, input data, and a small runnable example if possible.
+      validations:
+          required: true
+    - type: textarea
+      id: behaviour
+      attributes:
+          label: Expected and actual behaviour
+          description: Include the full error and stack trace.
+      validations:
+          required: true

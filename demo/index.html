@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>web-ml nested cross-validation demo</title>
+		<link rel="stylesheet" href="./demo.css" />
+	</head>
+	<body>
+		<main class="container">
+			<h1>web-ml nested cross-validation</h1>
+
+			<section id="overallProgress">
+				<p id="pageStatus" role="status" aria-live="polite">
+					Running five outer folds and five inner folds for each supervised model, one
+					model at a time.
+				</p>
+				<progress id="pageProgress" max="14" value="0"></progress>
+			</section>
+
+			<section id="systemStatus" class="diagnostics">
+				<div class="diagnostic">
+					<small>Worker Type</small>
+					<p id="workerType">
+						<!-- {isSharedWorker ? 'Shared Worker' : 'Web Worker'} -->
+					</p>
+				</div>
+				<div class="diagnostic">
+					<small>Active Workers</small>
+					<p id="activeWorkers"><!-- {activeComputeWorkers} --></p>
+				</div>
+				<div class="diagnostic">
+					<small>Queued Jobs</small>
+					<p id="queuedJobs"><!-- {queuedJobs} --></p>
+				</div>
+				<div class="diagnostic">
+					<small>Memory Usage</small>
+					<p id="memoryUsage"><!-- {memory.managedBufferBytes} --></p>
+				</div>
+				<div class="diagnostic">
+					<small>Cache Items</small>
+					<p id="cacheItems"><!-- {cache.weights.length} --></p>
+				</div>
+				<div class="diagnostic">
+					<small>Errors</small>
+					<p id="errors"><!-- {errors} --></p>
+				</div>
+			</section>
+
+			<section>
+				<h2>Classification models</h2>
+				<p>Five-fold nested stratified cross-validation on the Iris dataset.</p>
+				<div id="classificationTraining" class="model-list"></div>
+			</section>
+
+			<section>
+				<h2>Regression models</h2>
+				<p>Five-fold nested cross-validation on the Diabetes dataset.</p>
+				<div id="regressionTraining" class="model-list"></div>
+			</section>
+		</main>
+
+		<script type="module" src="./demo.js"></script>
+	</body>
+</html>

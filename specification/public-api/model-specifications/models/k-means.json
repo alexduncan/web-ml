@@ -1,0 +1,103 @@
+{
+	"schemaVersion": 1,
+	"id": "k-means",
+	"name": "K-Means",
+	"lastUpdated": "2026-11-25",
+	"inputScaleSensitivity": {
+		"default": "sensitive"
+	},
+	"taskType": "clustering",
+	"familyId": "clustering",
+	"acronym": null,
+	"description": "K-Means for unsupervised learning in browser applications.",
+	"documentation": {
+		"modelGuide": "user-guide/models/k-means.md",
+		"inventory": "specification/public-api/models.md",
+		"hyperparameters": "specification/public-api/hyperparameters.md",
+		"metrics": "specification/public-api/metrics.md"
+	},
+	"hyperparameters": [
+		{
+			"name": "nClusters",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": true,
+			"defaultKind": "unspecified",
+			"defaultNote": "Required; no default.",
+			"description": "Number of cluster centers to fit."
+		},
+		{
+			"name": "maxIterations",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 300,
+			"description": "Maximum number of optimizer updates."
+		},
+		{
+			"name": "tolerance",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 0.0001,
+			"description": "Relative threshold used to stop when cluster centers stabilize."
+		},
+		{
+			"name": "randomState",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 0,
+			"description": "Seed used for randomized initialization."
+		}
+	],
+	"metrics": [
+		{
+			"id": "inertia",
+			"name": "Inertia",
+			"kind": "fit-statistic",
+			"surface": "fitted-model-property",
+			"accessor": "inertia_",
+			"valueType": "number",
+			"direction": "lower-is-better",
+			"description": "Sum of squared distances from each training sample to its assigned cluster centre."
+		},
+		{
+			"id": "iterations",
+			"name": "Iterations",
+			"kind": "fit-statistic",
+			"surface": "fitted-model-property",
+			"accessor": "nIter_",
+			"valueType": "number",
+			"direction": "informational",
+			"description": "Number of Lloyd updates performed before convergence or the iteration limit."
+		},
+		{
+			"id": "progress-inertia",
+			"name": "Progress inertia",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.inertia",
+			"valueType": "number",
+			"description": "Assignment-step within-cluster sum of squares, always reported when available.",
+			"availability": ["When the progress snapshot is emitted."]
+		},
+		{
+			"id": "progress-centroid-shift",
+			"name": "Centroid shift",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.centroidShift",
+			"valueType": "number",
+			"description": "Frobenius norm of the most recent centre update.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		}
+	]
+}

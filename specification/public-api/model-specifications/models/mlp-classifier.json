@@ -1,0 +1,270 @@
+{
+	"schemaVersion": 1,
+	"id": "mlp-classifier",
+	"name": "Multi-layer Perceptron Classifier",
+	"lastUpdated": "2026-12-03",
+	"inputScaleSensitivity": {
+		"default": "sensitive"
+	},
+	"taskType": "classification",
+	"familyId": "neural-networks",
+	"acronym": "MLP",
+	"description": "Multi-layer Perceptron Classifier for classification in browser applications.",
+	"documentation": {
+		"modelGuide": "user-guide/models/mlp-classifier.md",
+		"inventory": "specification/public-api/models.md",
+		"hyperparameters": "specification/public-api/hyperparameters.md",
+		"metrics": "specification/public-api/metrics.md"
+	},
+	"hyperparameters": [
+		{
+			"name": "hiddenLayerSizes",
+			"valueSchema": {
+				"oneOf": [
+					{
+						"type": "number"
+					},
+					{
+						"type": "array",
+						"items": {
+							"type": "number"
+						}
+					}
+				]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": [100],
+			"description": "Number of units in each hidden layer."
+		},
+		{
+			"name": "activation",
+			"valueSchema": {
+				"enum": ["identity", "logistic", "tanh", "relu"]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": "relu",
+			"description": "Activation function used by hidden layers.",
+			"enumDescriptions": {
+				"identity": "Pass the input through unchanged.",
+				"logistic": "Use the logistic sigmoid function.",
+				"tanh": "Use the hyperbolic tangent function.",
+				"relu": "Use the rectified linear unit function."
+			}
+		},
+		{
+			"name": "solver",
+			"valueSchema": {
+				"enum": ["sgd", "adam"]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": "adam",
+			"description": "Optimization algorithm used to fit the model.",
+			"enumDescriptions": {
+				"sgd": "Stochastic gradient descent with full-batch updates.",
+				"adam": "Adaptive moment estimation with full-batch updates."
+			}
+		},
+		{
+			"name": "learningRate",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 0.001,
+			"description": "Step size configurable when solver is 'sgd' (default 0.001). When solver is 'adam', the step size is fixed at 0.001 (an explicit 0.001 is accepted and any other value is rejected).",
+			"appliesWhen": ["solver is 'sgd'"]
+		},
+		{
+			"name": "maxIter",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 200,
+			"description": "Maximum number of optimizer updates."
+		},
+		{
+			"name": "tol",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 0.000001,
+			"description": "Stops training when the absolute change of the training objective between successive epochs is at most this value (0 disables this rule). With earlyStopping, also the minimum decrease of the validation loss that counts as an improvement."
+		},
+		{
+			"name": "randomState",
+			"valueSchema": {
+				"type": "number"
+			},
+			"required": false,
+			"defaultKind": "random-if-omitted",
+			"defaultNote": "`undefined`",
+			"description": "Seed used for randomized initialization."
+		},
+		{
+			"name": "validationFraction",
+			"valueSchema": {
+				"type": ["number", "null"]
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": null,
+			"description": "Fraction of the fit rows, strictly between 0 and 1, held out to report a per-epoch validation loss. The held-out rows are not trained on. Unless earlyStopping or restoreBestWeights applies, the fitted model keeps its final weights."
+		},
+		{
+			"name": "alpha",
+			"valueSchema": {
+				"type": "number",
+				"minimum": 0
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 0,
+			"scale": "log",
+			"description": "L2 penalty strength on weight matrices (never biases): adds alpha / (2 * nTrain) * sum of squared weights to the training objective. 0 disables the penalty; the validation loss stays the unpenalised data loss."
+		},
+		{
+			"name": "earlyStopping",
+			"valueSchema": {
+				"type": "boolean"
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": false,
+			"description": "Stop when the validation loss has not improved by more than tol for nIterNoChange consecutive epochs. Requires validationFraction."
+		},
+		{
+			"name": "nIterNoChange",
+			"valueSchema": {
+				"type": "integer",
+				"minimum": 1
+			},
+			"required": false,
+			"defaultKind": "fixed",
+			"default": 10,
+			"description": "Patience for earlyStopping, in epochs. Applies only when earlyStopping is true."
+		},
+		{
+			"name": "restoreBestWeights",
+			"valueSchema": {
+				"type": "boolean"
+			},
+			"required": false,
+			"defaultKind": "conditional",
+			"defaultBy": [
+				{
+					"when": {
+						"earlyStopping": true
+					},
+					"value": true
+				},
+				{
+					"when": {
+						"earlyStopping": false
+					},
+					"value": false
+				}
+			],
+			"description": "Restore the parameters of bestEpoch_ when training ends. Requires validationFraction when true; defaults to the effective earlyStopping."
+		}
+	],
+	"metrics": [
+		{
+			"id": "training-loss",
+			"name": "Training loss history",
+			"kind": "training-diagnostic",
+			"surface": "fitted-model-property",
+			"accessor": "lossCurve_",
+			"valueType": "training-history",
+			"direction": "lower-is-better",
+			"description": "Training objective recorded before each optimizer update, including the L2 penalty when alpha is positive."
+		},
+		{
+			"id": "validation-loss",
+			"name": "Validation loss history",
+			"kind": "training-diagnostic",
+			"surface": "fitted-model-property",
+			"accessor": "validationLossCurve_",
+			"valueType": "number-array",
+			"direction": "lower-is-better",
+			"description": "Unpenalised data loss evaluated on the held-out rows before each optimizer update, aligned with the training loss. Null unless validationFraction is set."
+		},
+		{
+			"id": "best-epoch",
+			"name": "Best epoch",
+			"kind": "fit-statistic",
+			"surface": "fitted-model-property",
+			"accessor": "bestEpoch_",
+			"valueType": "number",
+			"direction": "informational",
+			"description": "Zero-based index of the first minimum finite validation loss. Null unless validationFraction is set; the fitted weights are those of this epoch only when best-weight restoration applies."
+		},
+		{
+			"id": "iterations",
+			"name": "Iterations",
+			"kind": "fit-statistic",
+			"surface": "fitted-model-property",
+			"accessor": "nIter_",
+			"valueType": "number",
+			"direction": "informational",
+			"description": "Number of optimizer updates completed."
+		},
+		{
+			"id": "stop-reason",
+			"name": "Stop reason",
+			"kind": "fit-statistic",
+			"surface": "fitted-model-property",
+			"accessor": "stopReason_",
+			"valueType": "string",
+			"direction": "informational",
+			"description": "Why training ended: max-iter, tol or early-stopping. Null before fit and for states saved before this property existed."
+		},
+		{
+			"id": "progress-loss",
+			"name": "Loss",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.loss",
+			"valueType": "number",
+			"description": "Pre-update mean training cross-entropy, always reported when available.",
+			"availability": ["When the progress snapshot is emitted."]
+		},
+		{
+			"id": "progress-training-accuracy",
+			"name": "Training accuracy",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.trainingAccuracy",
+			"valueType": "number",
+			"description": "Canonical argmax accuracy on the fit subset using the pre-update forward pass.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		},
+		{
+			"id": "progress-gradient-norm",
+			"name": "Gradient norm",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.gradientNorm",
+			"valueType": "number",
+			"description": "Norm of the summed pre-update shard gradients.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		},
+		{
+			"id": "progress-convergence",
+			"name": "Convergence",
+			"kind": "training-diagnostic",
+			"surface": "progress-event",
+			"accessor": "metrics.convergence",
+			"valueType": "number",
+			"description": "Absolute change in training loss since the preceding iteration.",
+			"availability": ["When liveMetrics is true and the diagnostic is available."]
+		}
+	]
+}

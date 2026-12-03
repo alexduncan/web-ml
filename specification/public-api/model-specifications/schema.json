@@ -1,0 +1,396 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://web-ml.dev/specification/public-api/model-specifications/schema.json",
+	"title": "web-ml model specification schema",
+	"$defs": {
+		"documentation": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["modelGuide", "inventory", "hyperparameters", "metrics"],
+			"properties": {
+				"modelGuide": {
+					"type": "string",
+					"pattern": "^user-guide/models/[a-z0-9]+(?:-[a-z0-9]+)*\\.md$"
+				},
+				"inventory": {
+					"const": "specification/public-api/models.md"
+				},
+				"hyperparameters": {
+					"const": "specification/public-api/hyperparameters.md"
+				},
+				"metrics": {
+					"const": "specification/public-api/metrics.md"
+				}
+			}
+		},
+		"hyperparameter": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["name", "valueSchema", "required", "defaultKind", "description"],
+			"properties": {
+				"name": {
+					"type": "string",
+					"pattern": "^[A-Za-z][A-Za-z0-9]*$"
+				},
+				"valueSchema": {
+					"type": "object"
+				},
+				"required": {
+					"type": "boolean"
+				},
+				"defaultKind": {
+					"enum": [
+						"fixed",
+						"data-derived",
+						"conditional",
+						"random-if-omitted",
+						"unspecified"
+					]
+				},
+				"default": {},
+				"defaultNote": {
+					"type": "string",
+					"minLength": 1
+				},
+				"description": {
+					"type": "string",
+					"minLength": 1
+				},
+				"appliesWhen": {
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"aliasOf": {
+					"type": "string",
+					"pattern": "^[A-Za-z][A-Za-z0-9]*$"
+				},
+				"aliasPrecedence": {
+					"enum": ["primary-wins", "alias-wins"]
+				},
+				"scale": {
+					"enum": ["linear", "log"]
+				},
+				"example": {},
+				"defaultBy": {
+					"type": "array",
+					"minItems": 1,
+					"items": {
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["when", "value"],
+						"properties": {
+							"when": {
+								"type": "object",
+								"minProperties": 1
+							},
+							"value": {}
+						}
+					}
+				},
+				"enumDescriptions": {
+					"type": "object",
+					"minProperties": 1,
+					"additionalProperties": {
+						"type": "string",
+						"minLength": 1
+					}
+				}
+			},
+			"allOf": [
+				{
+					"if": {
+						"properties": {
+							"defaultKind": {
+								"const": "fixed"
+							}
+						},
+						"required": ["defaultKind"]
+					},
+					"then": {
+						"required": ["default"],
+						"not": {
+							"anyOf": [
+								{
+									"required": ["defaultNote"]
+								},
+								{
+									"required": ["defaultBy"]
+								}
+							]
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"defaultKind": {
+								"const": "conditional"
+							}
+						},
+						"required": ["defaultKind"]
+					},
+					"then": {
+						"required": ["defaultBy"],
+						"not": {
+							"anyOf": [
+								{
+									"required": ["default"]
+								},
+								{
+									"required": ["defaultNote"]
+								}
+							]
+						}
+					},
+					"else": {
+						"if": {
+							"properties": {
+								"defaultKind": {
+									"not": {
+										"const": "fixed"
+									}
+								}
+							},
+							"required": ["defaultKind"]
+						},
+						"then": {
+							"required": ["defaultNote"],
+							"not": {
+								"anyOf": [
+									{
+										"required": ["default"]
+									},
+									{
+										"required": ["defaultBy"]
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"if": {
+						"required": ["aliasOf"]
+					},
+					"then": {
+						"required": ["aliasPrecedence"]
+					},
+					"else": {
+						"not": {
+							"required": ["aliasPrecedence"]
+						}
+					}
+				}
+			]
+		},
+		"metric": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "name", "kind", "surface", "accessor", "valueType", "description"],
+			"properties": {
+				"id": {
+					"type": "string",
+					"pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"kind": {
+					"enum": ["training-diagnostic", "fit-statistic"]
+				},
+				"surface": {
+					"enum": ["fitted-model-property", "fitted-model-method", "progress-event"]
+				},
+				"accessor": {
+					"type": "string",
+					"minLength": 1
+				},
+				"valueType": {
+					"enum": [
+						"number",
+						"number-array",
+						"numeric-tensor",
+						"training-history",
+						"numeric-record",
+						"string"
+					]
+				},
+				"description": {
+					"type": "string",
+					"minLength": 1
+				},
+				"direction": {
+					"enum": ["lower-is-better", "higher-is-better", "informational"]
+				},
+				"unit": {
+					"type": "string"
+				},
+				"availability": {
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				}
+			}
+		},
+		"model": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"schemaVersion",
+				"id",
+				"name",
+				"lastUpdated",
+				"taskType",
+				"familyId",
+				"acronym",
+				"description",
+				"documentation",
+				"hyperparameters",
+				"metrics"
+			],
+			"properties": {
+				"schemaVersion": {
+					"const": 1
+				},
+				"id": {
+					"type": "string",
+					"pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"inputScaleSensitivity": {
+					"type": "object",
+					"additionalProperties": false,
+					"required": ["default"],
+					"properties": {
+						"default": { "enum": ["sensitive", "invariant", "not-applicable"] },
+						"when": {
+							"type": "array",
+							"minItems": 1,
+							"items": {
+								"type": "object",
+								"additionalProperties": false,
+								"required": ["when", "value"],
+								"properties": {
+									"when": {
+										"type": "object",
+										"minProperties": 1,
+										"additionalProperties": { "type": ["string", "boolean"] }
+									},
+									"value": {
+										"enum": ["sensitive", "invariant", "not-applicable"]
+									}
+								}
+							}
+						}
+					}
+				},
+				"lastUpdated": {
+					"type": "string",
+					"format": "date"
+				},
+				"taskType": {
+					"enum": [
+						"classification",
+						"regression",
+						"clustering",
+						"dimensionality-reduction"
+					]
+				},
+				"familyId": {
+					"enum": [
+						"bayesian",
+						"distance-based",
+						"linear",
+						"neural-networks",
+						"support-vector-machines",
+						"trees",
+						"clustering",
+						"dimensionality-reduction"
+					]
+				},
+				"acronym": {
+					"type": ["string", "null"]
+				},
+				"description": {
+					"type": "string",
+					"minLength": 1
+				},
+				"documentation": {
+					"$ref": "#/$defs/documentation"
+				},
+				"hyperparameters": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/hyperparameter"
+					}
+				},
+				"metrics": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/metric"
+					}
+				}
+			}
+		},
+		"indexEntry": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "name", "taskType", "file"],
+			"properties": {
+				"id": {
+					"type": "string",
+					"pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"taskType": {
+					"enum": [
+						"classification",
+						"regression",
+						"clustering",
+						"dimensionality-reduction"
+					]
+				},
+				"file": {
+					"type": "string",
+					"pattern": "^models/[a-z0-9]+(?:-[a-z0-9]+)*\\.json$"
+				}
+			}
+		},
+		"index": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["schemaVersion", "models"],
+			"properties": {
+				"schemaVersion": {
+					"const": 1
+				},
+				"models": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/indexEntry"
+					}
+				}
+			}
+		}
+	},
+	"oneOf": [
+		{
+			"$ref": "#/$defs/model"
+		},
+		{
+			"$ref": "#/$defs/index"
+		}
+	]
+}
