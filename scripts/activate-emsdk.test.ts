@@ -9,6 +9,7 @@ import {
 	realpathSync,
 	rmSync,
 	symlinkSync,
+	unlinkSync,
 	writeFileSync
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -35,11 +36,6 @@ const bases: string[] = [];
 
 afterEach(() => {
 	for (const base of bases.splice(0)) {
-		chmodSync(base, 0o755);
-		const root = join(base, 'root');
-		if (existsSync(root)) {
-			chmodSync(root, 0o755);
-		}
 		rmSync(base, { force: true, recursive: true });
 	}
 });
@@ -203,21 +199,43 @@ describe('activate-emsdk.sh', () => {
 			expect(result.values['SKIP']).toBe('unset');
 		});
 
-		test('an uncreatable cache directory is reported, with the denial when it is one', () => {
-			const env = createEnv({ pathEmcc: { version: '3.1.64' } });
-			chmodSync(env.root, 0o555);
-			const result = activate(env);
-			expect(result.code).toBe(1);
-			expect(result.calls).toEqual([]);
-			const lines = stderrLines(result);
-			expect(lines[0]).toBe(
-				`Cannot create the Emscripten cache directory ${env.root}/.cache/emscripten:`
-			);
-			expect(lines).toContain(
-				`This is probably a sandbox write denial on ${env.root}/.cache, not a missing or wrong SDK.`
-			);
-			expect(result.stderr).not.toContain('no emcc on PATH');
-		});
+		test.each([
+			['a BSD diagnostic', 'mkdir: {path}: Permission denied', true],
+			[
+				'a GNU diagnostic',
+				"mkdir: cannot create directory '{path}': Permission denied",
+				true
+			],
+			['a pathless diagnostic', 'mkdir: Permission denied', false]
+		])(
+			'reports an uncreatable cache directory with %s',
+			(_description, diagnostic, hasPath) => {
+				const env = createEnv({ pathEmcc: { version: '3.1.64' } });
+				const deniedPath = join(env.root, '.cache');
+				const cache = join(deniedPath, 'emscripten');
+				const message = diagnostic.replace('{path}', deniedPath);
+				const mkdir = join(env.fakebin, 'mkdir');
+				unlinkSync(mkdir);
+				writeExec(
+					mkdir,
+					`#!${BASH}
+printf '%s\\n' ${shq(message)} >&2
+exit 1
+`
+				);
+
+				const result = activate(env);
+				expect(result.code).toBe(1);
+				expect(result.calls).toEqual([]);
+				const location = hasPath ? deniedPath : 'the path in the error above';
+				expect(stderrLines(result)).toEqual([
+					`Cannot create the Emscripten cache directory ${cache}:`,
+					`    ${message}`,
+					`This is probably a sandbox write denial on ${location}, not a missing or wrong SDK.`,
+					`emcc needs write access there. Its cache is EM_CACHE=${cache}.`
+				]);
+			}
+		);
 	});
 
 	describe('failure reports', () => {

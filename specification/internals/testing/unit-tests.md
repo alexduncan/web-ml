@@ -403,7 +403,8 @@ dataset reads nor network access at runtime.
   `scripts/activate-emsdk.sh` under `set -euo pipefail` with stub `emcc` executables. It asserts
   the default and caller-set `EM_CACHE`, that it survives `emsdk_env.sh`, the sanity-check skip
   on the version probe, and the three failure reports (no SDK and no `emcc`, another version,
-  `emcc` failed to run with its output and any write-denial path).
+  `emcc` failed to run with its output and any write-denial path). A stub `mkdir` exercises
+  cache-creation failures with BSD and GNU path diagnostics and a diagnostic without a path.
 
 ## Coverage gaps
 
